@@ -97,3 +97,17 @@ Cada caso necesita un mapa de pistas, requisitos de avance, hipótesis posibles 
 5. Crear nuevos casos sobre las mecánicas verificadas.
 
 Al cerrar cada etapa: compilar en Unity, probar el flujo en las escenas reales y revisar guardado/carga cuando cambien datos persistentes. Las interfaces requieren comprobación visual; la lectura del código no confirma su aspecto ni reproduce por sí sola los recortes reportados.
+
+## UX de investigación pendiente de prototipo
+
+Referencia de diseño: [The Outer Frame](https://store.steampowered.com/app/4079320/The_Outer_Frame/). La libreta de ese juego permite usar los datos encontrados en acciones posteriores. Para el caso Herrera se acordó explorar tres ideas:
+
+1. **Comparar pistas.** Fijar una evidencia en la libreta mientras se consulta otra. Probar con el mensaje de Julián de las 20:00 y la llamada perdida de Sofía de las 20:04. Ambos horarios y sus fuentes deben seguir visibles.
+2. **Seguir una pista hasta el pizarrón.** Desde una evidencia en la oficina, «Ver en el pizarrón» centra su foto. Al cerrar el detalle se conserva el encuadre y la selección para continuar la conexión.
+3. **Dar un propósito claro a cada dispositivo.** El teléfono muestra la fuente original, la libreta permite comparar, el pizarrón reúne las conexiones y ArchiveOS permite elegir la memoria. Revisar las ayudas redundantes después de probar ese recorrido.
+
+### Propuesta adicional para evaluar: citar pruebas en la ficha final
+
+Al responder una pregunta de la ficha, el jugador puede adjuntar una conexión que ya armó en el pizarrón. Por ejemplo, al explicar la reacción de Sofía puede citar el mensaje y la llamada. Cada cita vuelve a abrir las pruebas originales y se puede cambiar antes de entregar. La elección de las pruebas y la interpretación quedan en manos del jugador.
+
+Probar primero una sola pregunta con dos evidencias. Observar si alguien puede encontrar los horarios, explicar qué ocurrió después del mensaje y respaldar su respuesta sin volver a buscar las mismas fotos.
