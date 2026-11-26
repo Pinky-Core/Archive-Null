@@ -158,6 +158,7 @@ namespace ArchiveNull.UI
 
         private void HandleInput()
         {
+            if (_vrHeadsetStarter != null && _vrHeadsetStarter.BlocksDesktop) return;
             if(_menuController!=null && _menuController.IsDesktopRebinding) return;
             if (CaseFileReader.IsAnyCaseFileOpen)
             {
@@ -218,7 +219,7 @@ namespace ArchiveNull.UI
                 if (_pendingMenuOpen && t >= 1f)
                 {
                     _pendingMenuOpen = false;
-                    _menuController?.FocusOpenMenu();
+                    if (_vrHeadsetStarter == null || !_vrHeadsetStarter.BlocksDesktop) _menuController?.FocusOpenMenu();
                 }
 
                 if (_pendingFocusReleasedEvent && t >= 1f)
@@ -293,7 +294,7 @@ namespace ArchiveNull.UI
 
         public void FocusComputer()
         {
-            if (!OfficeOnboarding.CanUseWorkstation) return;
+            if (!OfficeOnboarding.CanUseWorkstation || (_vrHeadsetStarter != null && _vrHeadsetStarter.BlocksDesktop)) return;
             _isFocused = true;
             _currentPose = CameraPose.Focus;
             Cursor.lockState = CursorLockMode.None;
@@ -340,7 +341,7 @@ namespace ArchiveNull.UI
 
         public void MoveToFarPose()
         {
-            if (!OfficeOnboarding.CanUseWorkstation) return;
+            if (!OfficeOnboarding.CanUseWorkstation || (_vrHeadsetStarter != null && _vrHeadsetStarter.BlocksDesktop)) return;
             _isFocused = false;
             Cursor.lockState = CursorLockMode.Locked;
             Cursor.visible = false;

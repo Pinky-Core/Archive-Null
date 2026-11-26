@@ -62,6 +62,7 @@ namespace ArchiveNull.UI
         private Coroutine _statusMessageRoutine;
 
         public bool IsEquipped => _equipped;
+        public bool BlocksDesktop => _equipped || _busy;
 
         private void Awake()
         {
