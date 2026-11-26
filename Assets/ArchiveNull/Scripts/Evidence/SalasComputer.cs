@@ -81,7 +81,7 @@ namespace ArchiveNull.Evidence
         private void RegisterReceipts()
         {
             foreach(var target in FindObjectsByType<EvidenceTarget>(FindObjectsInactive.Include))
-                if(target.EvidenceData.evidenceId=="f1_ofice_factura1") {EvidenceInventory.Instance.RegisterEvidence(target.EvidenceData);GameSaveSystem.SaveNow();document.text="Comprobantes incorporados al expediente.\n\nPodés contrastarlos con la nota de Julián en el pizarrón.";return;}
+                if(target.EvidenceData.evidenceId=="f1_ofice_factura1") {if(target.EvidenceData.photoSprite==null) target.EvidenceData.photoSprite=Resources.Load<Sprite>("f1_ofice_factura1");EvidenceInventory.Instance.RegisterEvidence(target.EvidenceData);GameSaveSystem.SaveNow();document.text="Comprobantes incorporados al expediente.\n\nPodés contrastarlos con la nota de Julián en el pizarrón.";return;}
         }
         public void Close()
         {

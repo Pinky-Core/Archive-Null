@@ -440,7 +440,11 @@ public sealed class GameSaveSystem : MonoBehaviour
             data.hintText = record.hintText;
             data.category = record.category;
             data.sourceSceneName = record.sourceScene;
-            data.photoSprite = LoadSprite(record.photoFile);
+            if (record.id == "phone_messages" || record.id == "phone_call_log")
+                data.photoSprite = Resources.Load<Sprite>(record.id);
+            data.photoSprite ??= LoadSprite(record.photoFile);
+            if (data.photoSprite == null && (record.id == "f1_house_phone" || record.id == "f1_ofice_factura1"))
+                data.photoSprite = Resources.Load<Sprite>(record.id);
             evidence.Add(data);
         }
 
