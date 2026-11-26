@@ -115,6 +115,8 @@ Telemetría|Conexión opcional para builds distribuidas|Prepara un recurso local
 Interfaz|Expediente contextual en pausa|Muestra lugar, objetivo y último hallazgo desde el menú de la memoria.|Menu/Pausa/GlobalPauseMenu.cs|Compilado y auditado en Unity; pendiente prueba de uso.
 Documentación|Guía silenciosa de treinta capítulos|Recorre el caso en tres minutos y medio con treinta secuencias GIF de juego, incluidas tomas identificadas del laboratorio.|Tools/ExplainerStoryboard.json|6300 cuadros y una pista de video verificados.
 Documentación|Secuencias animadas en el GDD|Incorpora escritorio, onda y eco como imágenes animadas.|Tools/Update-GddMedia.ps1|Tres archivos GIF presentes dentro del DOCX.
+Oficina|Bloqueo de escritorio durante el uso del visor|Impide abrir el monitor al equipar o llevar el casco.|Office/CRTMenuCameraFocus.cs|Estados ocupado y equipado comprobados en Unity.
+Evidencias|Miniaturas de los registros digitales|Representa mensajes, llamadas, teléfono y comprobantes con información del caso.|Evidence/PhoneEvidenceReader.cs|Cuatro sprites importados en Unity y chat revisado visualmente.
 Telemetría|Muestra simulada para demostración e importación|Genera veinte casos ficticios y veintiséis sesiones con XLSX, CSV e informe rotulados como SIMULADO, fuera del registro del juego.|Tools/Generate-DemoTelemetry.py|IDs y tiempos coherentes, exclusión del análisis normal y XML de catorce hojas verificados; no son datos de jugadores.
 `.trim().split('\n').map((line, index) => {
   const [area, title, behavior, source, validation] = line.split('|');
