@@ -64,7 +64,7 @@ namespace ArchiveNull.UI
             new()
             {
                 title = "EXPEDIENTE: LA LLAVE POR DENTRO",
-                body = "Victima: Julian Herrera, 41 anos.\nLugar: casa familiar Herrera.\nEstado inicial: muerte en interior cerrado.\n\nLa escena fue clasificada como posible suicidio, pero hay inconsistencias suficientes para montar una memoria investigable."
+                body = "Víctima: Julián Herrera, 41 años.\nLugar: casa familiar Herrera.\nEstado inicial: muerte en interior cerrado.\n\nLa escena fue clasificada como posible suicidio, pero hay inconsistencias suficientes para montar una memoria investigable."
             },
             new()
             {
