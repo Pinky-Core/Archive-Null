@@ -271,22 +271,22 @@ public sealed class GlobalPauseMenu : MonoBehaviour
         CanvasScaler scaler=host.GetComponent<CanvasScaler>(); scaler.uiScaleMode=CanvasScaler.ScaleMode.ScaleWithScreenSize; scaler.referenceResolution=new Vector2(1920,1080); scaler.screenMatchMode=CanvasScaler.ScreenMatchMode.Expand;
         rootGroup=host.AddComponent<CanvasGroup>(); RectTransform root=(RectTransform)host.transform;
         var blurred=new GameObject("Paused world",typeof(RectTransform),typeof(RawImage),typeof(PauseBackdrop)); blurred.transform.SetParent(root,false); Stretch((RectTransform)blurred.transform); blurred.GetComponent<RawImage>().raycastTarget=false; pauseBackdrop=blurred.GetComponent<PauseBackdrop>();
-        Image shade=CreateImage("Soft shade",root,new Color(.014f,.011f,.006f,.68f)); Stretch(shade.rectTransform);
+        Image shade=CreateImage("Soft shade",root,new Color(.008f,.035f,.055f,.76f)); Stretch(shade.rectTransform);
         RectTransform top=CreatePanel("Navigation",root,new Vector2(1040,88),new Vector2(.5f,1),Color.clear); top.anchoredPosition=new Vector2(0,-18);
-        ThinButton(top,L("PAUSA","PAUSE"),new Vector2(-330,0),new Vector2(270,76),ShowPauseActions,20);
+        ThinButton(top,L("MEMORIA EN PAUSA","MEMORY PAUSED"),new Vector2(-330,0),new Vector2(270,76),ShowPauseActions,20);
         ThinButton(top,L("EXPEDIENTE","CASE FILE"),Vector2.zero,new Vector2(270,76),ShowCaseSummary,20);
         ThinButton(top,L("OPCIONES","OPTIONS"),new Vector2(330,0),new Vector2(270,76),ShowOptions,20);
-        Image rule=CreateImage("Navigation baseline",root,new Color(.72f,.62f,.37f,.15f)); rule.rectTransform.anchorMin=new Vector2(0,1); rule.rectTransform.anchorMax=Vector2.one; rule.rectTransform.sizeDelta=new Vector2(0,1); rule.rectTransform.anchoredPosition=new Vector2(0,-108);
+        Image rule=CreateImage("Navigation baseline",root,new Color(.35f,.85f,.87f,.28f)); rule.rectTransform.anchorMin=new Vector2(0,1); rule.rectTransform.anchorMax=Vector2.one; rule.rectTransform.sizeDelta=new Vector2(0,1); rule.rectTransform.anchoredPosition=new Vector2(0,-108);
         pauseActions=CreatePanel("Pause actions",root,new Vector2(760,430),new Vector2(.5f,.5f),Color.clear).gameObject;
         var actions=(RectTransform)pauseActions.transform; actions.anchoredPosition=new Vector2(0,-36);
-        resumeButton=ThinButton(actions,L("Continuar investigación","Resume investigation"),new Vector2(0,132),new Vector2(760,104),Resume,30);
+        resumeButton=ThinButton(actions,L("Reanudar memoria","Resume memory"),new Vector2(0,132),new Vector2(760,104),Resume,30);
         ThinButton(actions,L("Consultar expediente","Review case file"),new Vector2(0,0),new Vector2(760,104),ShowCaseSummary,30);
         ThinButton(actions,L("Salir de la memoria","Leave memory"),new Vector2(0,-132),new Vector2(760,104),ExitToMainMenu,30);
         caseSummaryRoot=CreatePanel("Case overview",root,new Vector2(980,510),new Vector2(.5f,.5f),Color.clear).gameObject;
         caseSummaryText=CreateText("Case details",(RectTransform)caseSummaryRoot.transform,"",27,FontStyles.Normal,TextAlignmentOptions.TopLeft); Stretch(caseSummaryText.rectTransform); caseSummaryText.color=new Color(.89f,.88f,.81f);
         TMP_Text footer=CreateText("Footer",root,L("ESC  Continuar      ·      Clic  Seleccionar","ESC  Resume      ·      Click  Select"),18,FontStyles.Normal,TextAlignmentOptions.Right);
-        SetPoint(footer.rectTransform,new Vector2(1,0),new Vector2(-380,46),new Vector2(660,36)); footer.color=new Color(.77f,.76f,.68f);
-        optionsPanel=CreatePanel("Options content",root,new Vector2(1020,690),new Vector2(.5f,.5f),new Color(.015f,.014f,.011f,.42f)).gameObject;
+        SetPoint(footer.rectTransform,new Vector2(1,0),new Vector2(-380,46),new Vector2(660,36)); footer.color=new Color(.64f,.80f,.83f);
+        optionsPanel=CreatePanel("Options content",root,new Vector2(1020,690),new Vector2(.5f,.5f),new Color(.018f,.065f,.088f,.86f)).gameObject;
         RectTransform optionsRect=(RectTransform)optionsPanel.transform;
         optionsHeaderText=CreateText("OptionsTitle",optionsRect,L("Configuración","Settings"),31,FontStyles.Normal,TextAlignmentOptions.Left);
         SetPoint(optionsHeaderText.rectTransform,new Vector2(.5f,1),new Vector2(0,-42),new Vector2(860,48));
@@ -305,7 +305,7 @@ public sealed class GlobalPauseMenu : MonoBehaviour
         RectTransform rect=CreatePanel(label,parent,size,new Vector2(.5f,.5f),Color.clear); rect.anchoredPosition=position;
         Button button=rect.gameObject.AddComponent<Button>(); button.targetGraphic=rect.GetComponent<Image>(); button.transition=Selectable.Transition.None; button.onClick.AddListener(action);
         TMP_Text text=CreateText("Label",rect,label,fontSize,FontStyles.Normal,TextAlignmentOptions.Center); Stretch(text.rectTransform); text.rectTransform.offsetMin=new Vector2(12,16); text.rectTransform.offsetMax=new Vector2(-12,-8);
-        Image line=CreateImage("Selection line",rect,new Color(.89f,.74f,.43f,.13f)); line.rectTransform.anchorMin=Vector2.zero; line.rectTransform.anchorMax=new Vector2(1,0); line.rectTransform.sizeDelta=new Vector2(0,1); line.rectTransform.anchoredPosition=new Vector2(0,3); line.raycastTarget=false;
+        Image line=CreateImage("Selection line",rect,new Color(.32f,.91f,.88f,.18f)); line.rectTransform.anchorMin=Vector2.zero; line.rectTransform.anchorMax=new Vector2(1,0); line.rectTransform.sizeDelta=new Vector2(0,1); line.rectTransform.anchoredPosition=new Vector2(0,3); line.raycastTarget=false;
         var visual=rect.gameObject.AddComponent<PauseMenuAction>(); visual.Label=text; visual.Rule=line; return button;
     }
     private void ShowPauseActions() { optionsPanel.SetActive(false); caseSummaryRoot.SetActive(false); pauseActions.SetActive(true); }
@@ -325,11 +325,11 @@ public sealed class GlobalPauseMenu : MonoBehaviour
             ? L("Todavía no registraste evidencias.", "No evidence recorded yet.")
             : evidence[evidence.Count - 1].evidenceName;
         caseSummaryText.text =
-            $"<size=70%><color=#CBB480>{L("LUGAR DE INVESTIGACIÓN", "SCENE")}</color></size>\n" +
+            $"<size=70%><color=#8EDCD9>{L("LUGAR DE INVESTIGACIÓN", "SCENE")}</color></size>\n" +
             $"<size=150%>{location}</size>\n\n" +
-            $"<size=70%><color=#CBB480>{L("PRÓXIMO PASO", "NEXT STEP")}</color></size>\n" +
+            $"<size=70%><color=#8EDCD9>{L("PRÓXIMO PASO", "NEXT STEP")}</color></size>\n" +
             ArchiveNull.Evidence.CaseEvidenceCatalog.NextObjective() + "\n\n" +
-            $"<size=70%><color=#CBB480>{L("ÚLTIMA EVIDENCIA", "LATEST EVIDENCE")}   ·   {evidence.Count:00}</color></size>\n" +
+            $"<size=70%><color=#8EDCD9>{L("ÚLTIMA EVIDENCIA", "LATEST EVIDENCE")}   ·   {evidence.Count:00}</color></size>\n" +
             latest;
         if (sceneName == "MechanicsLab") caseSummaryText.text = "LABORATORIO DE MECÁNICAS\n\nG: rueda de herramientas\nTrípode: clic para colocar · Q/R para rotar\nE sobre trípode: montar / recuperar\nL: encender montada · P: foto montada\n\nG: herramientas · F: levantar cámara\nTAB: libreta y fotografías";
     }
@@ -477,7 +477,7 @@ public sealed class GlobalPauseMenu : MonoBehaviour
 
     private Button CreateButton(RectTransform parent, string label, Vector2 anchoredPosition, UnityEngine.Events.UnityAction action)
     {
-        RectTransform rect = CreatePanel(label + "Button", parent, new Vector2(360f, 56f), new Vector2(0.5f, 1f), new Color(.17f,.15f,.10f,1));
+        RectTransform rect = CreatePanel(label + "Button", parent, new Vector2(360f, 56f), new Vector2(0.5f, 1f), new Color(.08f,.20f,.24f,1));
         rect.anchoredPosition = anchoredPosition;
         Button button = rect.gameObject.AddComponent<Button>();
         button.targetGraphic = rect.GetComponent<Image>();
@@ -508,7 +508,7 @@ public sealed class GlobalPauseMenu : MonoBehaviour
 
     private void CreateCategoryButton(RectTransform parent, PauseOptionsCategory category, string label, int index)
     {
-        RectTransform rect = CreatePanel(category + "Tab", parent, new Vector2(160f, 38f), new Vector2(0f, 0.5f), new Color(.11f,.105f,.085f,1));
+        RectTransform rect = CreatePanel(category + "Tab", parent, new Vector2(160f, 38f), new Vector2(0f, 0.5f), new Color(.055f,.14f,.18f,1));
         rect.anchoredPosition = new Vector2(index * 170f, 0f);
         Button button = rect.gameObject.AddComponent<Button>();
         button.targetGraphic = rect.GetComponent<Image>();
@@ -597,7 +597,7 @@ public sealed class GlobalPauseMenu : MonoBehaviour
         slider.maxValue = 1f;
         slider.onValueChanged.AddListener(action);
 
-        RectTransform fill = CreatePanel("Fill", sliderRect, new Vector2(0f, 0f), new Vector2(0f, 0.5f), new Color(.91f,.74f,.37f,1));
+        RectTransform fill = CreatePanel("Fill", sliderRect, new Vector2(0f, 0f), new Vector2(0f, 0.5f), new Color(.29f,.86f,.82f,1));
         Stretch(fill);
         slider.fillRect = fill;
         slider.targetGraphic = fill.GetComponent<Image>();
@@ -609,7 +609,7 @@ public sealed class GlobalPauseMenu : MonoBehaviour
         TMP_Text text = CreateText(label + "Label", parent, label, 19, FontStyles.Bold, TextAlignmentOptions.Left);
         SetPoint(text.rectTransform, new Vector2(0.5f, 1f), anchoredPosition + new Vector2(-250f, 18f), new Vector2(260f, 30f));
 
-        RectTransform rect = CreatePanel(label + "Value", parent, new Vector2(390f, 38f), new Vector2(0.5f, 1f), new Color(.11f,.105f,.085f,1));
+        RectTransform rect = CreatePanel(label + "Value", parent, new Vector2(390f, 38f), new Vector2(0.5f, 1f), new Color(.055f,.14f,.18f,1));
         rect.anchoredPosition = anchoredPosition + new Vector2(148f, 8f);
         Button button = rect.gameObject.AddComponent<Button>();
         button.targetGraphic = rect.GetComponent<Image>();
@@ -621,7 +621,7 @@ public sealed class GlobalPauseMenu : MonoBehaviour
 
     private void CreateCompactValueButton(RectTransform parent, string label, string value, Vector2 anchoredPosition, UnityEngine.Events.UnityAction action)
     {
-        RectTransform rect = CreatePanel(label + "CompactValue", parent, new Vector2(380f, 72f), new Vector2(0.5f, 1f), new Color(.11f,.105f,.085f,1));
+        RectTransform rect = CreatePanel(label + "CompactValue", parent, new Vector2(380f, 72f), new Vector2(0.5f, 1f), new Color(.055f,.14f,.18f,1));
         rect.anchoredPosition = anchoredPosition;
         Button button = rect.gameObject.AddComponent<Button>();
         button.targetGraphic = rect.GetComponent<Image>();
@@ -631,7 +631,7 @@ public sealed class GlobalPauseMenu : MonoBehaviour
         Stretch(labelText.rectTransform);
         labelText.rectTransform.offsetMin = new Vector2(16f, 36f);
         labelText.rectTransform.offsetMax = new Vector2(-16f, -8f);
-        labelText.color = new Color(.94f,.84f,.58f,1f);
+        labelText.color = new Color(.59f,.95f,.91f,1f);
 
         TMP_Text valueText = CreateText("Value", rect, value, 20, FontStyles.Bold, TextAlignmentOptions.Left);
         Stretch(valueText.rectTransform);
@@ -642,7 +642,7 @@ public sealed class GlobalPauseMenu : MonoBehaviour
     private void CreateInfoLine(RectTransform parent, string value, Vector2 anchoredPosition)
     {
         TMP_Text text = CreateText("Info", parent, value, 17, FontStyles.Normal, TextAlignmentOptions.Left);
-        text.color = new Color(.86f,.84f,.75f,1f);
+        text.color = new Color(.79f,.89f,.92f,1f);
         SetPoint(text.rectTransform, new Vector2(0.5f, 1f), anchoredPosition, new Vector2(720f, 44f));
     }
 
@@ -730,7 +730,7 @@ public sealed class GlobalPauseMenu : MonoBehaviour
         slider.maxValue = 1f;
         slider.onValueChanged.AddListener(action);
 
-        RectTransform fill = CreatePanel("Fill", sliderRect, new Vector2(0f, 0f), new Vector2(0f, 0.5f), new Color(.91f,.74f,.37f,1));
+        RectTransform fill = CreatePanel("Fill", sliderRect, new Vector2(0f, 0f), new Vector2(0f, 0.5f), new Color(.29f,.86f,.82f,1));
         Stretch(fill);
         slider.fillRect = fill;
         slider.targetGraphic = fill.GetComponent<Image>();
@@ -742,7 +742,7 @@ public sealed class GlobalPauseMenu : MonoBehaviour
         TMP_Text label = CreateText("QualityLabel", parent, L("GRAFICOS", "GRAPHICS"), 21, FontStyles.Bold, TextAlignmentOptions.Left);
         SetPoint(label.rectTransform, new Vector2(0.5f, 1f), anchoredPosition + new Vector2(-210f, 26f), new Vector2(180f, 34f));
 
-        RectTransform rect = CreatePanel("QualitySelector", parent, new Vector2(360f, 48f), new Vector2(0.5f, 1f), new Color(.17f,.15f,.10f,1));
+        RectTransform rect = CreatePanel("QualitySelector", parent, new Vector2(360f, 48f), new Vector2(0.5f, 1f), new Color(.08f,.20f,.24f,1));
         rect.anchoredPosition = anchoredPosition + new Vector2(80f, 20f);
         Button button = rect.gameObject.AddComponent<Button>();
         button.targetGraphic = rect.GetComponent<Image>();
@@ -781,7 +781,7 @@ public sealed class GlobalPauseMenu : MonoBehaviour
             TMP_Text actionLabel = CreateText(action + "Label", parent, GlobalInputBindings.GetLabel(action, IsSpanish()), 16, FontStyles.Bold, TextAlignmentOptions.Left);
             SetPoint(actionLabel.rectTransform, new Vector2(0.5f, 1f), anchoredPosition + new Vector2(-205f, y), new Vector2(250f, 26f));
 
-            RectTransform buttonRect = CreatePanel(action + "Rebind", parent, new Vector2(160f, 24f), new Vector2(0.5f, 1f), new Color(.17f,.15f,.10f,1));
+            RectTransform buttonRect = CreatePanel(action + "Rebind", parent, new Vector2(160f, 24f), new Vector2(0.5f, 1f), new Color(.08f,.20f,.24f,1));
             buttonRect.anchoredPosition = anchoredPosition + new Vector2(160f, y);
             Button button = buttonRect.gameObject.AddComponent<Button>();
             button.targetGraphic = buttonRect.GetComponent<Image>();
@@ -1148,7 +1148,7 @@ public sealed class GlobalPauseMenu : MonoBehaviour
         tmp.fontSize = size;
         tmp.fontStyle = style;
         tmp.alignment = alignment;
-        tmp.color = new Color(.94f,.92f,.84f,1);
+        tmp.color = new Color(.88f,.96f,.98f,1);
         tmp.raycastTarget = false;
         return tmp;
     }

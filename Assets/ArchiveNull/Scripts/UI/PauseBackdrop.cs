@@ -45,7 +45,7 @@ namespace ArchiveNull.UI
         private void Update()
         {
             bool focus=hovered || selected;
-            Label.color=Color.Lerp(Label.color,focus ? new Color(.96f,.84f,.54f) : new Color(.78f,.79f,.75f),1-Mathf.Exp(-14*Time.unscaledDeltaTime));
+            Label.color=Color.Lerp(Label.color,focus ? new Color(.53f,.99f,.94f) : new Color(.77f,.86f,.90f),1-Mathf.Exp(-14*Time.unscaledDeltaTime));
             Color color=Rule.color; color.a=Mathf.Lerp(color.a,focus ? .85f : .13f,1-Mathf.Exp(-14*Time.unscaledDeltaTime)); Rule.color=color;
         }
     }
