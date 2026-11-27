@@ -288,6 +288,9 @@ namespace ArchiveNull.Evidence
             }
         }
 
+        private static int phoneStowedFrame = -1;
+        public static bool PhoneStowedThisFrame => phoneStowedFrame == Time.frameCount;
+
         private void Update()
         {
             if (TestingToolsController.IsPlacing || ArchiveNull.UI.MemoryLoadingScreen.IsBusy || GlobalPauseMenu.IsPaused || RuntimeConfirmationDialog.IsOpen || ArchiveNull.Accusation.AccusationPanel.IsAnyOpen) return;
@@ -328,6 +331,12 @@ namespace ArchiveNull.Evidence
 
             if (equippedTool == ToolSlot.InventoryItem)
             {
+                if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
+                {
+                    phoneStowedFrame = Time.frameCount;
+                    SelectTool(ToolSlot.Hand);
+                    return;
+                }
                 collectedPhone?.HandleEquippedInput();
                 RestoreCameraFov();
                 return;

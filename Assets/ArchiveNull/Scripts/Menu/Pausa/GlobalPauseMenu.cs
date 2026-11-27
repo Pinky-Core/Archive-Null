@@ -162,7 +162,7 @@ public sealed class GlobalPauseMenu : MonoBehaviour
         {
             if (ArchiveNull.Evidence.TestingToolsController.CancelledThisFrame || ArchiveNull.Evidence.TestingToolsController.IsPlacing || MemoryLoadingScreen.IsBusy) return;
             if (ArchiveNull.Evidence.EvidenceNotebookUI.IsAnyNotebookOpen || ArchiveNull.Evidence.EvidenceNotebookUI.ClosedThisFrame ||
-                ArchiveNull.Evidence.PhoneEvidenceReader.IsAnyOpen ||
+                ArchiveNull.Evidence.PhoneEvidenceReader.IsAnyOpen || ArchiveNull.Evidence.EvidenceCameraController.PhoneStowedThisFrame ||
                 Keypad.IsAnyOpen)
             {
                 return;
