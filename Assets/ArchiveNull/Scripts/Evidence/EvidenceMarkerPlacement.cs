@@ -31,7 +31,21 @@ namespace ArchiveNull.Evidence
         private Camera view;
         private EvidenceCameraController equipment;
         private Material yellow,hologram;
+        private GameObject heldTag;
         private GameObject preview;
+
+        public void HideForMemoryExit()
+        {
+            if (preview != null)
+            {
+                preview.SetActive(false);
+                Destroy(preview);
+                IsPlacing = false;
+            }
+            if (heldTag != null) heldTag.SetActive(false);
+            foreach (var marker in placed)
+                if (marker != null) marker.gameObject.SetActive(false);
+        }
         private bool valid;
         private float yaw,scale;
         private int startedFrame;
@@ -47,7 +61,7 @@ namespace ArchiveNull.Evidence
             hologram=new Material(Resources.Load<Shader>("PlacementHologram"));
             foreach(Record record in records) if(record.scene==gameObject.scene.name) Spawn(record);
             Renumber();
-            GameObject held=CreateTag(yellow,Count+1); held.name="Held evidence markers"; held.transform.SetParent(view.transform,false);
+            GameObject held=heldTag=CreateTag(yellow,Count+1); held.name="Held evidence markers"; held.transform.SetParent(view.transform,false);
             Vector3 parentScale=view.transform.lossyScale; held.transform.localScale=new Vector3(scale/parentScale.x,scale/parentScale.y,scale/parentScale.z);
             held.transform.localPosition=Vector3.Scale(new Vector3(.24f,-.28f,.46f),held.transform.localScale);
             foreach(Transform child in held.GetComponentsInChildren<Transform>(true)) child.gameObject.layer=31;

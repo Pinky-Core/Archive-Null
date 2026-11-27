@@ -136,6 +136,8 @@ namespace ArchiveNull.UI
         {
             CacheRendererStates();
             retracting = true;
+            foreach (var markers in FindObjectsByType<ArchiveNull.Evidence.EvidenceMarkerPlacement>())
+                if (markers.gameObject.scene == gameObject.scene) markers.HideForMemoryExit();
             RenderSettings.skybox = null;
             if (Camera.main != null) { Camera.main.clearFlags = CameraClearFlags.SolidColor; Camera.main.backgroundColor = Color.black; }
             reconstructionOrigin = Camera.main != null ? Camera.main.transform.position : waveOrigin;
