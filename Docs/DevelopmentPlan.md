@@ -111,3 +111,13 @@ Referencia de diseño: [The Outer Frame](https://store.steampowered.com/app/4079
 Al responder una pregunta de la ficha, el jugador puede adjuntar una conexión que ya armó en el pizarrón. Por ejemplo, al explicar la reacción de Sofía puede citar el mensaje y la llamada. Cada cita vuelve a abrir las pruebas originales y se puede cambiar antes de entregar. La elección de las pruebas y la interpretación quedan en manos del jugador.
 
 Probar primero una sola pregunta con dos evidencias. Observar si alguien puede encontrar los horarios, explicar qué ocurrió después del mensaje y respaldar su respuesta sin volver a buscar las mismas fotos.
+
+### Prueba de uso del visor y la rueda
+
+Para presentar la UX, pedirle a alguien que investigue el teléfono de la casa sin explicarle antes la rueda. Observar tres momentos:
+
+1. Antes de recoger el teléfono, ¿entiende por qué la categoría de objetos está vacía?
+2. Una vez recogido, ¿encuentra el celular en el arco exterior y logra abrir el chat en el primer intento?
+3. Después de leer un mensaje, ¿puede volver a explorar con ESC y reconocer cuándo está en pausa?
+
+Registrar tiempo hasta abrir el chat, selecciones equivocadas y cualquier ayuda verbal que haya hecho falta. Anotar la frase del jugador si algo le resulta confuso. Estos son criterios propuestos para una próxima sesión.
