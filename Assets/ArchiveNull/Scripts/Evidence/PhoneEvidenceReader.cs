@@ -202,6 +202,7 @@ namespace ArchiveNull.Evidence
             }
 
             evidenceTarget ??= GetComponent<EvidenceTarget>();
+            if (inventoryIcon == null) inventoryIcon = Resources.Load<Sprite>("PhoneWheel");
             PrepareVoiceMessages();
             ownerName=CorrectSpanish(ownerName);
             playerCamera = Camera.main;

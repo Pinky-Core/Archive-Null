@@ -451,9 +451,9 @@ namespace ArchiveNull.Evidence
                 return;
             }
 
-            phoneSlotHovered = collectedPhone != null &&
-                               phoneInventorySlot != null &&
-                               RectTransformUtility.RectangleContainsScreenPoint(phoneInventorySlot.rectTransform, Mouse.current.position.ReadValue());
+            RectTransformUtility.ScreenPointToLocalPointInRectangle(inventoryWheelRoot,
+                Mouse.current.position.ReadValue(), null, out Vector2 pointer);
+            phoneSlotHovered = collectedPhone != null && InPhoneSector(pointer);
             if (phoneSlotHovered)
             {
                 hoveredTool = ToolSlot.InventoryItem;
@@ -467,6 +467,7 @@ namespace ArchiveNull.Evidence
             if (delta.sqrMagnitude < 2500f)
             {
                 hoveredTool = equippedTool;
+                UpdateItemSubInventory();
                 UpdateWheelVisuals();
                 return;
             }
@@ -475,6 +476,16 @@ namespace ArchiveNull.Evidence
             hoveredTool = GetToolFromAngle(angle);
             UpdateWheelVisuals();
             UpdateItemSubInventory();
+        }
+
+        private const float ItemOuterRadius = 425f;
+        private const float ItemInnerRadius = 302f;
+        private const float ItemHalfAngle = 23f;
+        private static bool InPhoneSector(Vector2 pointer)
+        {
+            float radius = pointer.magnitude;
+            return radius >= ItemInnerRadius && radius <= ItemOuterRadius &&
+                Mathf.Abs(Mathf.Atan2(pointer.y, pointer.x) * Mathf.Rad2Deg) <= ItemHalfAngle;
         }
 
         private ToolSlot GetToolFromAngle(float angle)
@@ -540,7 +551,7 @@ namespace ArchiveNull.Evidence
                 return;
             }
 
-            bool visible = radialMenuOpen && hoveredTool == ToolSlot.InventoryItem;
+            bool visible = radialMenuOpen && collectedPhone != null && hoveredTool == ToolSlot.InventoryItem;
             itemSubInventoryGroup.alpha = visible ? 1f : 0f;
             itemSubInventoryGroup.interactable = visible;
             itemSubInventoryGroup.blocksRaycasts = visible;
@@ -556,13 +567,14 @@ namespace ArchiveNull.Evidence
 
             if (phoneInventoryLabel != null)
             {
-                phoneInventoryLabel.text = available ? collectedPhone.InventoryDisplayName : "SIN OBJETOS";
+                phoneInventoryLabel.text = available ? "Celular" : "";
                 phoneInventoryLabel.color = phoneSlotHovered ? new Color(0.03f, 0.06f, 0.055f, 1f) : hudColor;
             }
 
             if (phoneInventoryIcon != null)
             {
                 phoneInventoryIcon.gameObject.SetActive(available && collectedPhone.InventoryIcon != null);
+                phoneInventoryIcon.color = phoneSlotHovered ? new Color(.04f,.12f,.15f) : Color.white;
                 phoneInventoryIcon.sprite = available ? collectedPhone.InventoryIcon : null;
             }
         }
@@ -657,13 +669,13 @@ namespace ArchiveNull.Evidence
             return tool switch
             {
                 ToolSlot.Hand => "MANO",
-                ToolSlot.Camera => "CAMARA",
+                ToolSlot.Camera => "CÁMARA",
                 ToolSlot.UvLight => "LUZ UV",
                 ToolSlot.Brush => "PINCEL + POLVO",
                 ToolSlot.Tripod => "TRÍPODE",
                 ToolSlot.Flashlight => "LINTERNA",
                 ToolSlot.Tags => "MARCADORES",
-                ToolSlot.InventoryItem => collectedPhone != null ? collectedPhone.InventoryDisplayName : "OBJETO",
+                ToolSlot.InventoryItem => collectedPhone != null ? "OBJETOS  ›" : "SIN OBJETOS",
                 _ => "MANO"
             };
         }
@@ -1505,41 +1517,25 @@ namespace ArchiveNull.Evidence
         private void CreateItemSubInventory(RectTransform wheelRoot)
         {
             itemSubInventoryRoot = CreateRectObject("ItemSubInventory", wheelRoot).GetComponent<RectTransform>();
-            itemSubInventoryRoot.anchorMin = new Vector2(1f, 0.5f);
-            itemSubInventoryRoot.anchorMax = new Vector2(1f, 0.5f);
-            itemSubInventoryRoot.pivot = new Vector2(0f, 0.5f);
-            itemSubInventoryRoot.anchoredPosition = new Vector2(26f, 0f);
-            itemSubInventoryRoot.sizeDelta = new Vector2(250f, 116f);
-
-            Image background = itemSubInventoryRoot.gameObject.AddComponent<Image>();
-            background.color = new Color(0.025f, 0.05f, 0.048f, 0.96f);
-            Outline outline = itemSubInventoryRoot.gameObject.AddComponent<Outline>();
-            outline.effectColor = new Color(0.55f, 0.95f, 0.86f, 0.28f);
-            outline.effectDistance = new Vector2(1f, -1f);
-
+            itemSubInventoryRoot.anchorMin = itemSubInventoryRoot.anchorMax = new Vector2(.5f,.5f);
+            itemSubInventoryRoot.sizeDelta = Vector2.one * (2f * ItemOuterRadius);
             itemSubInventoryGroup = itemSubInventoryRoot.gameObject.AddComponent<CanvasGroup>();
+            phoneInventorySlot = CreateImage("PhoneSector", itemSubInventoryRoot, Color.white);
+            Stretch(phoneInventorySlot.rectTransform);
+            phoneInventorySlot.sprite = CreateRingSegmentSprite(384, 0f, ItemHalfAngle,
+                .5f, ItemInnerRadius / (2f * ItemOuterRadius));
+            phoneInventorySlot.raycastTarget = false;
 
-            phoneInventorySlot = CreateImage("PhoneSlot", itemSubInventoryRoot, new Color(0.07f, 0.12f, 0.115f, 0.96f));
-            RectTransform slotRect = phoneInventorySlot.rectTransform;
-            slotRect.anchorMin = new Vector2(0f, 0.5f);
-            slotRect.anchorMax = new Vector2(0f, 0.5f);
-            slotRect.pivot = new Vector2(0f, 0.5f);
-            slotRect.anchoredPosition = new Vector2(12f, 0f);
-            slotRect.sizeDelta = new Vector2(226f, 88f);
-
-            phoneInventoryLabel = CreateText("PhoneLabel", slotRect, "SIN OBJETOS", 17f, TextAlignmentOptions.Center);
-            phoneInventoryLabel.color = hudColor;
-            Stretch(phoneInventoryLabel.rectTransform, new Vector2(58f, 8f), new Vector2(-10f, -8f));
-
-            phoneInventoryIcon = CreateImage("PhoneIcon", slotRect, Color.white);
+            float mid = (ItemInnerRadius + ItemOuterRadius) * .5f;
+            phoneInventoryIcon = CreateImage("PhoneIcon", itemSubInventoryRoot, Color.white);
             phoneInventoryIcon.preserveAspect = true;
-            RectTransform iconRect = phoneInventoryIcon.rectTransform;
-            iconRect.anchorMin = new Vector2(0f, 0.5f);
-            iconRect.anchorMax = new Vector2(0f, 0.5f);
-            iconRect.pivot = new Vector2(0.5f, 0.5f);
-            iconRect.anchoredPosition = new Vector2(34f, 0f);
-            iconRect.sizeDelta = new Vector2(42f, 58f);
-
+            phoneInventoryIcon.rectTransform.sizeDelta = new Vector2(48,48);
+            phoneInventoryIcon.rectTransform.anchoredPosition = new Vector2(mid,13);
+            phoneInventoryIcon.raycastTarget = false;
+            phoneInventoryLabel = CreateText("PhoneLabel", itemSubInventoryRoot, "Celular", 15f, TextAlignmentOptions.Center);
+            phoneInventoryLabel.rectTransform.sizeDelta = new Vector2(112,36);
+            phoneInventoryLabel.rectTransform.anchoredPosition = new Vector2(mid,-24);
+            phoneInventoryLabel.raycastTarget = false;
             itemSubInventoryGroup.alpha = 0f;
             itemSubInventoryGroup.interactable = false;
             itemSubInventoryGroup.blocksRaycasts = false;
