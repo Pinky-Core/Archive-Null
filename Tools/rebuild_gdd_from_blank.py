@@ -126,8 +126,8 @@ def fill_situations(document: Document):
             "En la pizarra se pueden unir libremente dos evidencias. Si la relación no demuestra método, acceso, motivo o tiempo, la conexión permanece como hipótesis y el detective explica qué dato falta. Un evaluador semántico compara categorías y relaciones permitidas sin bloquear la experimentación.",
         ),
         (
-            "Comparación forense de documentos",
-            "Dos facturas parecen iguales. El jugador las superpone sobre una mesa de luz y desplaza una capa hasta alinear sellos y firmas. Debe marcar tres diferencias: numeración repetida, fecha alterada y monto incompatible. Las zonas detectables se evalúan en coordenadas locales y alimentan una única evidencia compuesta.",
+            "Dos comprobantes con el mismo número",
+            "En la computadora de Salas, el jugador encuentra dos versiones de un comprobante de obra con el mismo número y distintos importes. Registra el hallazgo en el expediente y lo vincula con la nota de Julián en el pizarrón. La relación respalda que Julián tenía motivos para cuestionar la documentación.",
         ),
         (
             "El estado físico aporta una hora",
