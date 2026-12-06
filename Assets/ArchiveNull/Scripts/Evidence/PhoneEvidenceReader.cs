@@ -1388,6 +1388,7 @@ namespace ArchiveNull.Evidence
             button.colors = colors;
             if (action != null)
             {
+                ArchiveNull.UI.MenuButtonFeedback.Attach(button);
                 button.onClick.AddListener(action);
             }
 

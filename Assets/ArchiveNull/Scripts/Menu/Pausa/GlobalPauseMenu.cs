@@ -303,7 +303,7 @@ public sealed class GlobalPauseMenu : MonoBehaviour
     private Button ThinButton(RectTransform parent,string label,Vector2 position,Vector2 size,UnityEngine.Events.UnityAction action,float fontSize)
     {
         RectTransform rect=CreatePanel(label,parent,size,new Vector2(.5f,.5f),Color.clear); rect.anchoredPosition=position;
-        Button button=rect.gameObject.AddComponent<Button>(); button.targetGraphic=rect.GetComponent<Image>(); button.transition=Selectable.Transition.None; button.onClick.AddListener(action);
+        Button button=rect.gameObject.AddComponent<Button>(); button.targetGraphic=rect.GetComponent<Image>(); button.transition=Selectable.Transition.None; MenuButtonFeedback.Attach(button); button.onClick.AddListener(action);
         TMP_Text text=CreateText("Label",rect,label,fontSize,FontStyles.Normal,TextAlignmentOptions.Center); Stretch(text.rectTransform); text.rectTransform.offsetMin=new Vector2(12,16); text.rectTransform.offsetMax=new Vector2(-12,-8);
         Image line=CreateImage("Selection line",rect,new Color(.32f,.91f,.88f,.18f)); line.rectTransform.anchorMin=Vector2.zero; line.rectTransform.anchorMax=new Vector2(1,0); line.rectTransform.sizeDelta=new Vector2(0,1); line.rectTransform.anchoredPosition=new Vector2(0,3); line.raycastTarget=false;
         var visual=rect.gameObject.AddComponent<PauseMenuAction>(); visual.Label=text; visual.Rule=line; return button;
@@ -481,6 +481,7 @@ public sealed class GlobalPauseMenu : MonoBehaviour
         rect.anchoredPosition = anchoredPosition;
         Button button = rect.gameObject.AddComponent<Button>();
         button.targetGraphic = rect.GetComponent<Image>();
+        MenuButtonFeedback.Attach(button);
         button.onClick.AddListener(action);
 
         TMP_Text text = CreateText("Label", rect, label, 24, FontStyles.Bold, TextAlignmentOptions.Center);
@@ -494,6 +495,7 @@ public sealed class GlobalPauseMenu : MonoBehaviour
         rect.anchoredPosition = anchoredPosition;
         Button button = rect.gameObject.AddComponent<Button>();
         button.targetGraphic = rect.GetComponent<Image>();
+        MenuButtonFeedback.Attach(button);
         button.onClick.AddListener(action);
 
         TMP_Text bullet = CreateText("Bullet", rect, "|", 22, FontStyles.Bold, TextAlignmentOptions.Left);
@@ -637,6 +639,7 @@ public sealed class GlobalPauseMenu : MonoBehaviour
         rect.anchoredPosition = anchoredPosition + new Vector2(148f, 8f);
         Button button = rect.gameObject.AddComponent<Button>();
         button.targetGraphic = rect.GetComponent<Image>();
+        MenuButtonFeedback.Attach(button);
         button.onClick.AddListener(action);
 
         TMP_Text valueText = CreateText("ValueText", rect, value, 18, FontStyles.Bold, TextAlignmentOptions.Center);
@@ -649,6 +652,7 @@ public sealed class GlobalPauseMenu : MonoBehaviour
         rect.anchoredPosition = anchoredPosition;
         Button button = rect.gameObject.AddComponent<Button>();
         button.targetGraphic = rect.GetComponent<Image>();
+        MenuButtonFeedback.Attach(button);
         button.onClick.AddListener(action);
 
         TMP_Text labelText = CreateText("Label", rect, label, 15, FontStyles.Bold, TextAlignmentOptions.Left);

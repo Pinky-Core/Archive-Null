@@ -679,6 +679,7 @@ namespace ArchiveNull.Evidence
             rect.sizeDelta = size;
             Button button = image.gameObject.AddComponent<Button>();
             button.targetGraphic = image;
+            ArchiveNull.UI.MenuButtonFeedback.Attach(button);
             button.onClick.AddListener(action);
             TMP_Text text = CreateText("Label", rect, label, 24f, TextAlignmentOptions.Center);
             Stretch(text.rectTransform);
@@ -695,6 +696,7 @@ namespace ArchiveNull.Evidence
             rect.sizeDelta = size;
             Button button = image.gameObject.AddComponent<Button>();
             button.targetGraphic = image;
+            ArchiveNull.UI.MenuButtonFeedback.Attach(button);
             button.onClick.AddListener(action);
             TMP_Text text = CreateText("Label", rect, label, 18f, TextAlignmentOptions.Center);
             Stretch(text.rectTransform, new Vector2(10f, 4f), new Vector2(-10f, -4f));
