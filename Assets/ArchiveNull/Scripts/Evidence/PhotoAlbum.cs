@@ -11,9 +11,31 @@ namespace ArchiveNull.Evidence
         private static readonly List<EvidenceData> photos = new();
         public static IReadOnlyList<EvidenceData> Photos => photos;
         public static event Action Changed;
+        private static EvidenceData removed;
+        private static int removedIndex;
+
+        public static bool CanUndoRemoval => removed != null && photos.Count < Capacity;
+
+        public static void ForgetRemoval()
+        {
+            if (removed == null) return;
+            Release(removed);
+            removed = null;
+        }
+
+        public static void UndoRemoval()
+        {
+            if (!CanUndoRemoval) return;
+            var photo = removed;
+            removed = null;
+            photos.Insert(Mathf.Clamp(removedIndex, 0, photos.Count), photo);
+            GameTelemetry.Record("photo_restored", photo.evidenceId);
+            Changed?.Invoke();
+            GameSaveSystem.SaveNow();
+        }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        private static void ResetStatics() { photos.Clear(); Changed = null; }
+        private static void ResetStatics() { photos.Clear(); removed = null; Changed = null; }
 
         public static bool Add(Sprite image, string scene, string subject)
         {
@@ -34,16 +56,19 @@ namespace ArchiveNull.Evidence
         {
             EvidenceData photo = photos.Find(p => p.evidenceId == id);
             if (photo == null) return;
-            photos.Remove(photo);
+            ForgetRemoval();
+            removed = photo;
+            removedIndex = photos.IndexOf(photo);
+            photos.RemoveAt(removedIndex);
             GameTelemetry.Record("photo_deleted",id);
             Changed?.Invoke();
             GameSaveSystem.SaveNow();
             GameSaveSystem.DeletePhotoFile(id);
-            Release(photo);
         }
 
         public static void Restore(IEnumerable<EvidenceData> restored)
         {
+            ForgetRemoval();
             foreach (EvidenceData photo in photos) Release(photo);
             photos.Clear();
             if (restored != null) photos.AddRange(restored);

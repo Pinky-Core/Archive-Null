@@ -38,6 +38,13 @@ namespace ArchiveNull.InvestigationBoard
         private readonly Dictionary<string, WorldEvidencePhoto> photosById = new Dictionary<string, WorldEvidencePhoto>();
         private WorldEvidencePhoto draggedPhoto;
         private TMP_Text boardHelp;
+        private TMP_Text locatedLabel;
+        private WorldEvidencePhoto locatedPhoto;
+
+        public bool HighlightEvidence(string id)
+        {
+            return id != null && photosById.TryGetValue(id, out locatedPhoto) && locatedPhoto != null;
+        }
         private RectTransform photoPreview;
         private Image previewImage;
         private TMP_Text previewTitle;
@@ -173,6 +180,23 @@ namespace ArchiveNull.InvestigationBoard
                 return;
             }
 
+            Ray pointer = interactionCamera.ScreenPointToRay(Mouse.current.position.ReadValue());
+            if (boardCollider != null && boardCollider.Raycast(pointer, out _, interactionDistance))
+            {
+                var keyboard = Keyboard.current;
+                if (keyboard != null && (keyboard.leftCtrlKey.isPressed || keyboard.rightCtrlKey.isPressed) && keyboard.zKey.wasPressedThisFrame)
+                    connectionManager?.UndoConnection();
+                if (GlobalInputBindings.WasPressed(GameInputAction.Interact) && RaycastPhoto(pointer) is WorldEvidencePhoto photo)
+                {
+                    var notebook = FindAnyObjectByType<EvidenceNotebookUI>();
+                    if (notebook != null && notebook.OpenEvidence(photo.EvidenceId))
+                    {
+                        locatedPhoto = null;
+                        return;
+                    }
+                }
+            }
+
             if (Mouse.current.rightButton.wasPressedThisFrame)
             {
                 Ray ray = interactionCamera.ScreenPointToRay(Mouse.current.position.ReadValue());
@@ -236,17 +260,45 @@ namespace ArchiveNull.InvestigationBoard
                 var picture=new GameObject("Photograph",typeof(RectTransform),typeof(Image));picture.transform.SetParent(preview.transform,false);previewImage=picture.GetComponent<Image>();previewImage.preserveAspect=true;previewImage.raycastTarget=false;previewImage.rectTransform.sizeDelta=new Vector2(410,320);previewImage.rectTransform.anchoredPosition=new Vector2(0,-35);
                 var title=new GameObject("Evidence name",typeof(RectTransform),typeof(TextMeshProUGUI));title.transform.SetParent(preview.transform,false);previewTitle=title.GetComponent<TMP_Text>();previewTitle.fontSize=23;previewTitle.alignment=TextAlignmentOptions.Center;previewTitle.color=new Color(1,.93f,.7f);previewTitle.raycastTarget=false;previewTitle.rectTransform.sizeDelta=new Vector2(410,85);previewTitle.rectTransform.anchoredPosition=new Vector2(0,165);
                 photoPreview.gameObject.SetActive(false);
+                var marker = new GameObject("Located evidence", typeof(RectTransform), typeof(TextMeshProUGUI));
+                marker.transform.SetParent(canvas.transform, false);
+                locatedLabel = marker.GetComponent<TMP_Text>();
+                locatedLabel.text = "▼";
+                locatedLabel.fontSize = 34f;
+                locatedLabel.alignment = TextAlignmentOptions.Center;
+                locatedLabel.color = new Color(.36f, 1f, .88f);
+                locatedLabel.outlineWidth = .25f;
+                locatedLabel.raycastTarget = false;
+                locatedLabel.rectTransform.sizeDelta = new Vector2(48f, 48f);
+                marker.SetActive(false);
             }
             bool near=boardCollider.Raycast(interactionCamera.ScreenPointToRay(Mouse.current!=null ? Mouse.current.position.ReadValue() : new Vector2(Screen.width*.5f,Screen.height*.5f)),out _,interactionDistance);
             bool blocked=ArchiveNull.UI.CaseFileReader.IsAnyCaseFileOpen || EvidenceNotebookUI.IsAnyNotebookOpen || GlobalPauseMenu.IsPaused || RuntimeConfirmationDialog.IsOpen || ArchiveNull.Accusation.AccusationPanel.IsAnyOpen;
-            var hovered=!blocked && near ? RaycastPhoto():null;
+            var hovered=!blocked && near && Mouse.current != null ? RaycastPhoto():null;
+            locatedLabel.gameObject.SetActive(false);
+            if (!blocked && locatedPhoto != null)
+            {
+                Vector3 point = interactionCamera.WorldToScreenPoint(locatedPhoto.transform.position);
+                if (point.z > 0f && Vector3.Distance(interactionCamera.transform.position, locatedPhoto.transform.position) <= interactionDistance)
+                {
+                    var canvasRect = (RectTransform)locatedLabel.transform.parent;
+                    RectTransformUtility.ScreenPointToLocalPointInRectangle(canvasRect, point, null, out Vector2 local);
+                    locatedLabel.rectTransform.anchoredPosition = local + Vector2.up * 28f;
+                    locatedLabel.gameObject.SetActive(true);
+                }
+            }
             photoPreview.gameObject.SetActive(hovered!=null);
             if(hovered!=null) {previewImage.sprite=hovered.DisplayPhoto;previewTitle.text=EvidenceTextLocalization.Name(hovered.EvidenceData);}
-            boardHelp.gameObject.SetActive(near && !blocked);
+            boardHelp.gameObject.SetActive(near && !blocked && PlayerAssistanceSettings.ShouldShowHelp);
             if(!near || blocked) return;
             boardHelp.text=photosById.Count==0 ? "Primero fotografiá evidencias en una memoria. Aparecerán aquí al volver."
                 : connectionManager!=null && connectionManager.HasPendingPhoto ? "2. Hacé clic en otra foto para conectar ambas.\nArrastrar: mover foto   ·   Clic derecho sobre un hilo: quitar conexión"
                 : "1. Hacé clic en una foto para iniciar una conexión.\nArrastrar: mover foto   ·   Clic derecho sobre un hilo: quitar conexión";
+            if (PlayerPrefs.GetInt(PlayerAssistanceSettings.BoardHelpCompleted) == 1 && photosById.Count > 0)
+                boardHelp.text = connectionManager != null && connectionManager.HasPendingPhoto
+                    ? "Elegí otra foto para conectar" : "Clic: conectar  ·  Clic derecho sobre un hilo: quitar";
+            if (hovered != null) boardHelp.text += "\n" + GlobalInputBindings.GetDisplayName(GameInputAction.Interact) + "  Abrir evidencia";
+            if (connectionManager != null && connectionManager.CanUndoConnection) boardHelp.text += "   ·   Ctrl+Z  Deshacer conexión";
         }
 
         private WorldEvidencePhoto RaycastPhoto()

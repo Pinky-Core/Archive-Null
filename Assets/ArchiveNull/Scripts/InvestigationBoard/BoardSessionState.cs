@@ -22,6 +22,14 @@ namespace ArchiveNull.InvestigationBoard
             TimelineSlots.Clear();
         }
 
+        public static bool IsLinked(string id)
+        {
+            foreach (string key in Connections)
+                if (key.StartsWith(id + "|", System.StringComparison.Ordinal) ||
+                    key.EndsWith("|" + id, System.StringComparison.Ordinal)) return true;
+            return false;
+        }
+
         public static string GetConnectionKey(string a, string b)
         {
             if (string.CompareOrdinal(a, b) <= 0)

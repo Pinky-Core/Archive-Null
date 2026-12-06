@@ -43,6 +43,33 @@ namespace ArchiveNull.Evidence
         private bool noteListenerRegistered;
         private Tab activeTab = Tab.Gallery;
         private Image photosTabImage;
+        private GameObject undoPhotoButton;
+        private GameObject locatePhotoButton;
+        private Coroutine photoUndoWindow;
+
+        public bool OpenEvidence(string id)
+        {
+            SelectTab(Tab.Gallery);
+            int index = evidence.FindIndex(item => item.evidenceId == id);
+            if (index < 0) return false;
+            currentIndex = index;
+            if (visible) RefreshView();
+            else SetVisible(true);
+            return true;
+        }
+
+        private void LocateOnBoard()
+        {
+            var board = FindAnyObjectByType<ArchiveNull.InvestigationBoard.WorldEvidenceBoardController>();
+            if (board != null && board.HighlightEvidence(currentEvidenceId)) SetVisible(false);
+        }
+        private readonly Dictionary<Tab, string> selectionByTab = new();
+        private static readonly HashSet<string> reviewed = new();
+        private string currentEvidenceId;
+        private string evidenceStatus;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetReview() => reviewed.Clear();
         private GameObject deletePhotoButton;
         private string noteKey = string.Empty;
         private TMP_Text noteSectionTitle;
@@ -108,6 +135,12 @@ namespace ArchiveNull.Evidence
 
         private void OnDisable()
         {
+            if (photoUndoWindow != null)
+            {
+                StopCoroutine(photoUndoWindow);
+                photoUndoWindow = null;
+                PhotoAlbum.ForgetRemoval();
+            }
             PhotoAlbum.Changed -= RefreshEvidence;
             if (EvidenceInventory.ExistingInstance != null)
             {
@@ -171,7 +204,8 @@ namespace ArchiveNull.Evidence
         {
             evidence.Clear();
             evidence.AddRange(activeTab == Tab.Photos ? PhotoAlbum.Photos : EvidenceInventory.Instance.GetAllEvidence());
-            currentIndex = Mathf.Clamp(currentIndex, 0, Mathf.Max(0, evidence.Count - 1));
+            int remembered = evidence.FindIndex(item => item.evidenceId == currentEvidenceId);
+            currentIndex = remembered >= 0 ? remembered : Mathf.Clamp(currentIndex, 0, Mathf.Max(0, evidence.Count - 1));
             RefreshView();
         }
 
@@ -192,6 +226,14 @@ namespace ArchiveNull.Evidence
         private void RefreshView()
         {
             EvidenceData data = evidence.Count > 0 ? evidence[currentIndex] : null;
+            currentEvidenceId = data?.evidenceId;
+            evidenceStatus = null;
+            if (visible && activeTab == Tab.Gallery && data != null)
+            {
+                bool connected = ArchiveNull.InvestigationBoard.BoardSessionState.IsLinked(data.evidenceId);
+                evidenceStatus = connected ? GameLocalization.Text("VINCULADA", "LINKED") :
+                    reviewed.Add(data.evidenceId) ? GameLocalization.Text("NUEVA", "NEW") : GameLocalization.Text("REVISADA", "REVIEWED");
+            }
 
             if (photoImage != null)
             {
@@ -206,7 +248,7 @@ namespace ArchiveNull.Evidence
 
             if (categoryText != null)
             {
-                categoryText.text = data != null ? data.category.ToString() : "REGISTRO VACÍO";
+                categoryText.text = data != null ? activeTab == Tab.Gallery && !string.IsNullOrEmpty(evidenceStatus) ? evidenceStatus : data.category.ToString() : "REGISTRO VACÍO";
             }
 
             if (descriptionText != null)
@@ -387,7 +429,13 @@ namespace ArchiveNull.Evidence
 
         private void SelectTab(Tab tab)
         {
-            activeTab = tab;
+            if (activeTab != tab)
+            {
+                selectionByTab[activeTab] = currentEvidenceId;
+                activeTab = tab;
+                selectionByTab.TryGetValue(tab, out currentEvidenceId);
+                currentIndex = 0;
+            }
             RefreshEvidence();
         }
 
@@ -404,9 +452,17 @@ namespace ArchiveNull.Evidence
         private void DeleteCurrentPhoto()
         {
             if (activeTab != Tab.Photos || evidence.Count == 0) return;
-            string id = evidence[currentIndex].evidenceId;
-            RuntimeConfirmationDialog.Show("ELIMINAR FOTO", "Se eliminará esta toma de la galería. Las evidencias y conexiones del caso se conservan.",
-                "ELIMINAR", "CANCELAR", () => PhotoAlbum.Remove(id));
+            PhotoAlbum.Remove(evidence[currentIndex].evidenceId);
+            if (photoUndoWindow != null) StopCoroutine(photoUndoWindow);
+            photoUndoWindow = StartCoroutine(ExpirePhotoUndo());
+        }
+
+        private System.Collections.IEnumerator ExpirePhotoUndo()
+        {
+            yield return new WaitForSecondsRealtime(8f);
+            PhotoAlbum.ForgetRemoval();
+            photoUndoWindow = null;
+            RefreshTabs();
         }
 
         private void RefreshTabs()
@@ -414,6 +470,9 @@ namespace ArchiveNull.Evidence
             SetGroupVisible(galleryGroup, activeTab == Tab.Gallery || activeTab == Tab.Photos);
             SetGroupVisible(reconstructionGroup, activeTab == Tab.Reconstruction);
             SetGroupVisible(notebookGroup, activeTab == Tab.Notebook);
+            if (undoPhotoButton != null) undoPhotoButton.SetActive(activeTab == Tab.Photos && PhotoAlbum.CanUndoRemoval);
+            if (locatePhotoButton != null) locatePhotoButton.SetActive(activeTab == Tab.Gallery && evidence.Count > 0 &&
+                SceneManager.GetActiveScene().name == "MainMenu");
             if (deletePhotoButton != null) deletePhotoButton.SetActive(activeTab == Tab.Photos && evidence.Count > 0);
             if (photosTabImage != null) photosTabImage.color = activeTab == Tab.Photos ? new Color(0.18f, 0.28f, 0.26f, 1f) : new Color(0.075f, 0.1f, 0.095f, 1f);
 
@@ -562,6 +621,10 @@ namespace ArchiveNull.Evidence
             CreateButton("Next", galleryRoot, ">", new Vector2(96f, 42f), new Vector2(620f, 40f), () => Select(currentIndex + 1));
             CreateButton("DeletePhoto", galleryRoot, "ELIMINAR FOTO", new Vector2(250f, 42f), new Vector2(780f, 80f), DeleteCurrentPhoto);
             deletePhotoButton = galleryRoot.Find("DeletePhoto").gameObject;
+            CreateButton("UndoPhoto", galleryRoot, "RECUPERAR FOTO", new Vector2(225f, 42f), new Vector2(1040f, 80f), PhotoAlbum.UndoRemoval);
+            undoPhotoButton = galleryRoot.Find("UndoPhoto").gameObject;
+            CreateButton("LocatePhoto", galleryRoot, "VER EN PIZARRÓN", new Vector2(250f, 42f), new Vector2(780f, 80f), LocateOnBoard);
+            locatePhotoButton = galleryRoot.Find("LocatePhoto").gameObject;
             CreateButton("Close", panelRect, "X", new Vector2(52f, 42f), new Vector2(1180f, 696f), () => SetVisible(false));
 
             TMP_Text hint = CreateText("Hint", panelRect, "Q/E: FOTO ANTERIOR/SIGUIENTE  //  TAB: CERRAR", 16f, TextAlignmentOptions.BottomRight);

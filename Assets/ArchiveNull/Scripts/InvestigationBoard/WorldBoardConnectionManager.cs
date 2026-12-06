@@ -17,6 +17,15 @@ namespace ArchiveNull.InvestigationBoard
         private readonly Dictionary<string, WorldEvidencePhoto> photosById = new Dictionary<string, WorldEvidencePhoto>();
         private readonly Dictionary<string, LineRenderer> linesByKey = new Dictionary<string, LineRenderer>();
         private WorldEvidencePhoto pendingPhoto;
+        private string lastCreatedConnection;
+        public bool CanUndoConnection => lastCreatedConnection != null && BoardSessionState.Connections.Contains(lastCreatedConnection);
+
+        public void UndoConnection()
+        {
+            if (!CanUndoConnection) return;
+            RemoveConnection(lastCreatedConnection);
+            lastCreatedConnection = null;
+        }
         public bool HasPendingPhoto=>pendingPhoto!=null;
 
         public event Action OnConnectionsChanged;
@@ -69,6 +78,12 @@ namespace ArchiveNull.InvestigationBoard
             }
 
             CreateLine(key, a, b);
+            lastCreatedConnection = key;
+            if (PlayerPrefs.GetInt(PlayerAssistanceSettings.BoardHelpCompleted) == 0)
+            {
+                PlayerPrefs.SetInt(PlayerAssistanceSettings.BoardHelpCompleted, 1);
+                PlayerPrefs.Save();
+            }
             GameTelemetry.Record("connection_created",a.EvidenceId,b.EvidenceId,value:CaseEvidenceCatalog.IsSupportedPair(a.EvidenceId,b.EvidenceId) ? 1:0);
             EvidenceConnectionNarration.Show(a.EvidenceId, b.EvidenceId);
             OnConnectionsChanged?.Invoke();
