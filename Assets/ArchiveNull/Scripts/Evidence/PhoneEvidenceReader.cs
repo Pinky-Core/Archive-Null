@@ -179,6 +179,8 @@ namespace ArchiveNull.Evidence
         private Button homeButton;
         private Button recentAppButton;
         private int selectedChat;
+        private int renderedChat = -1;
+        private readonly Dictionary<int, float> chatScrollPositions = new();
         private PhoneScreen previousAppScreen = PhoneScreen.Home;
         private readonly HashSet<PhoneScreen> narratedScreens = new();
 
@@ -361,10 +363,13 @@ namespace ArchiveNull.Evidence
             previousCursorVisible = Cursor.visible;
             Cursor.lockState = CursorLockMode.None;
             Cursor.visible = true;
-            currentScreen = unlocked ? PhoneScreen.Home : PhoneScreen.Lock;
+            if (!unlocked)
+            {
+                currentScreen = PhoneScreen.Lock;
+                enteredPin = string.Empty;
+                selectedItem = 0;
+            }
             ShowScreenNarration(currentScreen);
-            enteredPin = string.Empty;
-            selectedItem = 0;
             RefreshScreen();
             if (gameObject.activeInHierarchy)
             {
@@ -1067,6 +1072,7 @@ namespace ArchiveNull.Evidence
                 return;
             }
 
+            if (renderedChat >= 0) chatScrollPositions[renderedChat] = conversationScroll.verticalNormalizedPosition;
             RectTransform content = conversationScroll.content;
             ClearChildren(content);
             if (chats == null || chats.Length == 0)
@@ -1083,7 +1089,8 @@ namespace ArchiveNull.Evidence
             }
 
             Canvas.ForceUpdateCanvases();
-            conversationScroll.verticalNormalizedPosition = 0f;
+            renderedChat = selectedChat;
+            conversationScroll.verticalNormalizedPosition = chatScrollPositions.TryGetValue(selectedChat, out float position) ? position : 0f;
         }
 
         private void CreateChatBubble(RectTransform parent, string raw)
