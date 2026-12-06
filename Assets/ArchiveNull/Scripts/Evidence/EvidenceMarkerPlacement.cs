@@ -47,10 +47,11 @@ namespace ArchiveNull.Evidence
                 if (marker != null) marker.gameObject.SetActive(false);
         }
         private bool valid;
+        private string placementIssue;
         private float yaw,scale;
         private int startedFrame;
         public int Count => placed.Count;
-        public string Controls => IsPlacing ? (valid ? "COLOCAR MARCADOR " + (Count+1) : "BUSCÁ UNA SUPERFICIE LIBRE")+"\nClic  colocar   ·   Q/R o rueda  rotar   ·   Esc  cancelar" : "MARCADORES DE EVIDENCIA\nClic  colocar   ·   E sobre marcador  recoger   ·   G  guardar";
+        public string Controls => IsPlacing ? (valid ? "COLOCAR MARCADOR " + (Count+1) : placementIssue)+"\nClic  colocar   ·   Q/R o rueda  rotar   ·   Esc  cancelar" : "MARCADORES DE EVIDENCIA\nClic  colocar   ·   E sobre marcador  recoger   ·   G  guardar";
         private bool Modal => GlobalPauseMenu.IsPaused || EvidenceNotebookUI.IsAnyNotebookOpen || RuntimeConfirmationDialog.IsOpen || InspectObject.IsAnyInspecting || PhoneEvidenceReader.IsAnyOpen || ArchiveNull.Accusation.AccusationPanel.IsAnyOpen || ArchiveNull.UI.MemoryLoadingScreen.IsBusy || ArchiveNull.UI.SceneRebuildTransition.IsBusy;
         private void Start()
         {
@@ -97,16 +98,18 @@ namespace ArchiveNull.Evidence
         private void UpdatePreview()
         {
             valid=false;
+            placementIssue = "APUNTÁ A UNA SUPERFICIE";
             if(!PlacementSurface.Raycast(view.ViewportPointToRay(new Vector3(.5f,.5f,0)),5*scale,transform,out var hit)) { preview.SetActive(false); return; }
             preview.SetActive(true); preview.transform.SetPositionAndRotation(hit.point+Vector3.up*.008f*scale,Quaternion.Euler(0,yaw,0));
+            placementIssue = "SUPERFICIE INCLINADA";
             valid=hit.normal.y>.92f;
             var boundary=ArchiveNull.UI.OfficeDissolveTransition.ActiveMemory;
-            if(boundary!=null && Vector3.Distance(boundary.ConstrainPosition(hit.point,.15f*scale),hit.point)>.01f) valid=false;
-            if(!PlacementSurface.Clear(preview.transform.position+Vector3.up*.13f*scale,new Vector3(.11f,.115f,.095f)*scale,preview.transform.rotation,transform)) valid=false;
+            if(boundary!=null && Vector3.Distance(boundary.ConstrainPosition(hit.point,.15f*scale),hit.point)>.01f) { if (valid) placementIssue = "FUERA DE LA MEMORIA"; valid=false; }
+            if(!PlacementSurface.Clear(preview.transform.position+Vector3.up*.13f*scale,new Vector3(.11f,.115f,.095f)*scale,preview.transform.rotation,transform)) { if (valid) placementIssue = "SIN ESPACIO"; valid=false; }
             for(int x=-1;x<=1;x+=2) for(int z=-1;z<=1;z+=2)
             {
                 Vector3 foot=hit.point+preview.transform.rotation*new Vector3(x*.09f,.04f,z*.07f)*scale;
-                if(!PlacementSurface.Raycast(new Ray(foot,Vector3.down),.065f*scale,transform,out var support) || support.normal.y<.92f) valid=false;
+                if(!PlacementSurface.Raycast(new Ray(foot,Vector3.down),.065f*scale,transform,out var support) || support.normal.y<.92f) { if (valid) placementIssue = "FALTA APOYO"; valid=false; }
             }
             hologram.color=valid ? new Color(.1f,.95f,1,.6f) : new Color(1,.3f,.15f,.65f);
         }
