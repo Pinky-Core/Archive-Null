@@ -260,7 +260,7 @@ public class InspectObject : MonoBehaviour
         {
             var echo=GetComponent<EchoMemory>() ?? gameObject.AddComponent<EchoMemory>();
             bool cup=echoId=="f1_house_cup";
-            echo.Play(originalPosition,cup ? "echo_cup":"echo_phone",cup ? "El té estaba caliente. Escuché pasos en el lateral. Después, me costaba mantener los ojos abiertos.":"Mañana voy a hablar con Funes. Voy a dejar el teléfono acá. Alguien acaba de llegar.");
+            echo.Play(originalPosition,cup ? "echo_cup":"echo_note",cup ? "El té estaba caliente. Escuché pasos en el lateral. Después, me costaba mantener los ojos abiertos.":"Anoté lo de la firma y los comprobantes. Mañana voy a llamar a Funes. Si no respondo, que avisen a Sofía.");
         }
         isInspecting = true;
         IsAnyInspecting = true;
