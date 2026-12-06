@@ -25,9 +25,15 @@ try {
     $ns=[Xml.XmlNamespaceManager]::new($xml.NameTable);$ns.AddNamespace('w','http://schemas.openxmlformats.org/wordprocessingml/2006/main')
     $old=$xml.SelectSingleNode('//w:sdt[w:sdtPr/w:tag[@w:val="ArchiveFeedbackMedia"]]',$ns)
     if($old){$old.ParentNode.RemoveChild($old)|Out-Null}
+    foreach($relationship in @($relationships.DocumentElement.ChildNodes | Where-Object {$_.Id -like 'rIdFeedback*'})) {
+        [void]$relationships.DocumentElement.RemoveChild($relationship)
+    }
+    foreach($mediaEntry in @($zip.Entries | Where-Object {$_.FullName -like 'word/media/feedback-*'})) {
+        $mediaEntry.Delete()
+    }
     $content=[Text.StringBuilder]::new()
-    [void]$content.Append('<w:p><w:pPr><w:pageBreakBefore/><w:pStyle w:val="Heading1"/></w:pPr><w:r><w:t>Capturas y secuencias del prototipo jugable</w:t></w:r></w:p>')
-    [void]$content.Append('<w:p><w:r><w:t>Material capturado en Play Mode sobre el juego implementado. Las voces son sintéticas y provisionales. El escritorio, la onda de reconstrucción y el recuerdo eco se ilustran con GIF animados. Los enlaces permiten reproducirlos también fuera de Word.</w:t></w:r></w:p>')
+    [void]$content.Append('<w:p><w:pPr><w:pStyle w:val="Heading2"/><w:keepNext/></w:pPr><w:r><w:t>Capturas y secuencias del prototipo jugable</w:t></w:r></w:p>')
+    [void]$content.Append('<w:p><w:r><w:t>Capturas del prototipo en Unity. Las secuencias muestran el escritorio, la reconstrucción de la memoria y las interfaces de investigación en uso.</w:t></w:r></w:p>')
     [void]$content.Append('<w:p><w:r><w:t>Controles actuales: WASD y mouse para explorar; Ctrl izquierdo para agacharse; E para interactuar; G para elegir equipo; TAB para consultar evidencias y reconstrucción. La UV revela residuos fluorescentes y el pincel revela huellas latentes. El PIN se consulta en una pegatina junto al teléfono, separado de la nota de Julián.</w:t></w:r></w:p>')
     [void]$content.Append('<w:p><w:r><w:t>El video explicativo tiene treinta capítulos y dura 3:30, en 1920 × 1080 a 30 fps, sin sonido. Explica objetivo, herramientas, teléfono, recuerdos eco, conexiones, reconstrucción e informe; muestra una acción grabada en el editor por capítulo.</w:t></w:r></w:p>')
     [void]$content.Append('<w:p><w:r><w:t>La telemetría local permite analizar pistas más y menos recogidas, tiempo hasta resolver, etapas alcanzadas, visitas, ayudas e intentos. Los datos de pruebas automáticas se separan de las partidas normales y no representan estadísticas de jugadores. Consultar Docs/Telemetry.md para generar el informe HTML y los CSV.</w:t></w:r></w:p>')
@@ -35,14 +41,13 @@ try {
         'desktop'='Ordenador de la oficina: escritorio físico y cierre de sesión.'
         'house'='Casa Herrera: exploración de la primera memoria.'
         'phone-voice'='Teléfono: nota de voz reproducible con transcripción.'
-        'echo'='Recuerdo eco: siluetas y partículas en tercera persona.'
         'reconstruction'='Libreta: reconstrucción de la secuencia de salida.'
         'salas-computer'='Oficina de Salas: documentos y registro de comprobantes.'
         'pause-options'='Opciones de pausa de una memoria.'
         'board'='Pizarrón: fotografías ampliadas y guía para conectar pruebas.'
         'case-report'='Ficha final: hipótesis y envío del informe de investigación.'
     }
-    $animated = @{desktop='escritorio';house='reconstruccion';echo='recuerdo-eco';'phone-voice'='Acciones/la-transcripcion';reconstruction='Acciones/reconstruccion';'salas-computer'='Acciones/el-equipo-de-salas';'pause-options'='Acciones/opciones-de-pausa';'case-report'='Acciones/presentar-el-informe'}
+    $animated = @{desktop='escritorio';house='reconstruccion';'phone-voice'='Acciones/la-transcripcion';reconstruction='Acciones/reconstruccion';'salas-computer'='Acciones/el-equipo-de-salas';'pause-options'='Acciones/opciones-de-pausa';'case-report'='Acciones/presentar-el-informe'}
     if (!($types.DocumentElement.ChildNodes | Where-Object {$_.Extension -eq 'gif'})) {
         $type=$types.CreateElement('Default',$types.DocumentElement.NamespaceURI)
         $type.SetAttribute('Extension','gif')
@@ -71,7 +76,7 @@ try {
 <w:p><w:r><w:drawing><wp:inline><wp:extent cx="$width" cy="$height"/><wp:docPr id="$(900+$index)" name="$media"/><a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic><pic:nvPicPr><pic:cNvPr id="0" name="$media"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="$rid"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="$width" cy="$height"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>
 "@)
     }
-    $links=[ordered]@{'escritorio.gif'='GIF: escritorio de investigación';'reconstruccion.gif'='GIF: reconstrucción de la memoria';'recuerdo-eco.gif'='GIF: recuerdo en tercera persona';'ArchiveNull_Explicativo.mp4'='Video explicativo sin sonido'}
+    $links=[ordered]@{'escritorio.gif'='GIF: escritorio de investigación';'reconstruccion.gif'='GIF: reconstrucción de la memoria';'ArchiveNull_Explicativo.mp4'='Video explicativo sin sonido'}
     foreach($file in $links.Keys) {
         if(!(Test-Path (Join-Path $root "Docs/Media/$file"))){throw "Falta el archivo multimedia $file"}
         $rid="rIdFeedbackMedia$index";$index++
@@ -82,8 +87,28 @@ try {
     [xml]$fragment=@"
 <w:sdt xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><w:sdtPr><w:tag w:val="ArchiveFeedbackMedia"/></w:sdtPr><w:sdtContent>$content</w:sdtContent></w:sdt>
 "@
-    $body=$xml.SelectSingleNode('//w:body',$ns);$section=$body.SelectSingleNode('w:sectPr',$ns)
-    $node=$xml.ImportNode($fragment.DocumentElement,$true);if($section){$body.InsertBefore($node,$section)|Out-Null}else{$body.AppendChild($node)|Out-Null}
+    $body=$xml.SelectSingleNode('//w:body',$ns)
+    $situations=$null
+    $nextSection=$null
+    $imageDescription=$null
+    foreach($paragraph in $body.SelectNodes('w:p',$ns)) {
+        $title=($paragraph.SelectNodes('.//w:t',$ns) | ForEach-Object InnerText) -join ''
+        if($title -eq '2.2 Situaciones interesantes variadas'){ $situations=$paragraph }
+        if($title.Trim() -eq '2.4 Gesto'){ $nextSection=$paragraph; break }
+        if($title.StartsWith('La imagen resume el flujo visual')){ $imageDescription=$paragraph }
+    }
+    if(!$situations -or !$nextSection){throw 'No se encontraron las secciones 2.2 y 2.4 del GDD'}
+    $legacyPictures=@()
+    for($child=$situations.NextSibling;$child -and $child -ne $nextSection;$child=$child.NextSibling) {
+        if($child.SelectSingleNode('.//w:object',$ns)){ $legacyPictures+=$child }
+    }
+    foreach($picture in $legacyPictures) { [void]$body.RemoveChild($picture) }
+    if($imageDescription) {
+        $imageDescription.SelectSingleNode('.//w:t',$ns).InnerText='Las capturas muestran el flujo visual del juego implementado, desde la memoria doméstica hasta el análisis de las evidencias en la oficina.'
+    }
+    $node=$xml.ImportNode($fragment.DocumentElement,$true)
+    [void]$body.InsertBefore($node,$nextSection)
+
     if(!@($types.Types.Default | Where-Object Extension -eq 'png').Count){$type=$types.CreateElement('Default',$types.DocumentElement.NamespaceURI);$type.SetAttribute('Extension','png');$type.SetAttribute('ContentType','image/png');$types.DocumentElement.AppendChild($type)|Out-Null}
     Write-ZipText $zip 'word/document.xml' $xml.OuterXml
     Write-ZipText $zip 'word/_rels/document.xml.rels' $relationships.OuterXml
