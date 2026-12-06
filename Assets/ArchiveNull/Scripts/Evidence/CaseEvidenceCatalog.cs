@@ -100,10 +100,11 @@ namespace ArchiveNull.Evidence
                 if (CanVisitContractor || UnityEngine.PlayerPrefs.GetInt(EvidenceDrivenMemoryUnlock.ContractorOfficeUnlockedPref,0)==1 || UnityEngine.PlayerPrefs.GetInt("crt.archive.unlocked",1)>=2)
                     return "Oficina de Víctor Salas disponible. Seleccionala y equipá el visor en la oficina.";
                 var inventory=EvidenceInventory.Instance;
-                string note=inventory.HasEvidence("f1_house_cube") ? "✓" : "○";
-                string messages=inventory.HasEvidence("phone_messages") ? "✓" : "○";
-                string calls=inventory.HasEvidence("phone_call_log") ? "✓" : "○";
-                return "Para habilitar la oficina de Salas, registrá en Casa Herrera:\n"+note+" Nota de Juli?n   "+messages+" Mensajes del teléfono   "+calls+" Llamadas del teléfono";
+                var missing = new System.Collections.Generic.List<string>();
+                if (!inventory.HasEvidence("f1_house_cube")) missing.Add(GameLocalization.Text("revisar la nota de Julián", "read Julián's note"));
+                if (!inventory.HasEvidence("phone_messages")) missing.Add(GameLocalization.Text("leer los mensajes", "read the messages"));
+                if (!inventory.HasEvidence("phone_call_log")) missing.Add(GameLocalization.Text("abrir el registro de llamadas", "open the call log"));
+                return GameLocalization.Text("Pendiente en Casa Herrera: ", "Still to do in Herrera House: ") + string.Join(" · ", missing);
             }
         }
         public static string NextObjective()
