@@ -11,7 +11,7 @@ from docx.shared import Inches, Pt
 ROOT = Path(__file__).resolve().parents[1]
 DOCS = ROOT / "Assets" / "ArchiveNull" / "Documentation"
 TEMPLATE = next(DOCS.glob("Blanco*.docx"))
-OUTPUT = DOCS / "GDD_Archive_NULL-V4.docx"
+OUTPUT = DOCS / "GDD_Archive_NULL-V12.docx"
 CONCEPT_IMAGE = ROOT / "Assets" / "ArchiveNull" / "Art" / "Brand" / "archive-null-abstract-reference.png"
 SITUATION_SKETCHES = ROOT / "Assets" / "ArchiveNull" / "Art" / "Brand" / "archive-null-situation-sketches.png"
 
@@ -529,7 +529,7 @@ def build_document():
         ],
     )
 
-    document.core_properties.title = "Archive: NULL - Game Design Document V4"
+    document.core_properties.title = "Archive: NULL - Game Design Document V12"
     document.core_properties.subject = "Proyecto de Integración"
     document.save(OUTPUT)
 

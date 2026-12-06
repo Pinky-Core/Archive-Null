@@ -1,6 +1,6 @@
 # ARCHIVE: NULL — Caso jugable
 
-La implementación utiliza el GDD V4 y el documento **La llave por dentro**. El recorrido concentra el caso en las tres escenas habilitadas: oficina de investigación (`MainMenu`), Casa Herrera (`F1-House`) y oficina de Salas (`F1-Office`).
+La implementación utiliza el GDD V12 y el documento **La llave por dentro**. El recorrido concentra el caso en las tres escenas habilitadas: oficina de investigación (`MainMenu`), Casa Herrera (`F1-House`) y oficina de Salas (`F1-Office`).
 
 ## Cómo jugar
 

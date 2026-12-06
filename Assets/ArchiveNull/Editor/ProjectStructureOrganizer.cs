@@ -34,8 +34,8 @@ namespace ArchiveNull.EditorTools
                 ["Assets/Archive_NULL_Caso_La_Llave_Por_Dentro.docx"] = $"{Root}/Documentation/Archive_NULL_Caso_La_Llave_Por_Dentro.docx",
                 ["Assets/GDD_Archive_NULL-V3.docx"] = $"{Root}/Documentation/GDD_Archive_NULL-V3.docx",
                 ["Assets/GDD_Archive_NULL-V3_BACKUP.docx"] = $"{Root}/Documentation/GDD_Archive_NULL-V3_BACKUP.docx",
-                ["Assets/GDD_Archive_NULL-V4.docx"] = $"{Root}/Documentation/GDD_Archive_NULL-V4.docx",
-                ["Assets/GDD_Archive_NULL-V4.md"] = $"{Root}/Documentation/GDD_Archive_NULL-V4.md"
+                ["Assets/GDD_Archive_NULL-V12.docx"] = $"{Root}/Documentation/GDD_Archive_NULL-V12.docx",
+                ["Assets/GDD_Archive_NULL-V12.md"] = $"{Root}/Documentation/GDD_Archive_NULL-V12.md"
             };
 
             foreach ((string source, string destination) in rootMoves)

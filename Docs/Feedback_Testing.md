@@ -39,7 +39,7 @@ El recorrido posterior incluye el texto ampliado del PIN. También reproduce los
 - [GIF de reconstrucción](Media/reconstruccion.gif)
 - [GIF del recuerdo eco](Media/recuerdo-eco.gif)
 - [Video explicativo sin sonido](Media/ArchiveNull_Explicativo_SinAudio.mp4)
-- [GDD con capturas y enlaces multimedia](../Assets/ArchiveNull/Documentation/GDD_Archive_NULL-V4.docx)
+- [GDD con capturas y enlaces multimedia](../Assets/ArchiveNull/Documentation/GDD_Archive_NULL-V12.docx)
 - [Guía de telemetría local y criterios de interpretación](Telemetry.md)
 
 Para repetir con Unity abierto: `./Tools/Test-Feedback.ps1`. El script solicita el recorrido en la instancia existente y conserva/restaura PlayerPrefs. El comando `Archive NULL > Test feedback changes in editor` también inicia la prueba directamente; para preservar preferencias, utilizar el script. Se usan únicamente escenas y Play Mode, sin iniciar un build.

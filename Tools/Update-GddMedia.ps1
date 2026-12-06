@@ -4,7 +4,7 @@ Add-Type -AssemblyName System.IO.Compression.FileSystem
 Add-Type -AssemblyName System.IO.Compression
 Add-Type -AssemblyName System.Drawing
 $root=Split-Path $PSScriptRoot -Parent
-$document=Join-Path $root 'Assets/ArchiveNull/Documentation/GDD_Archive_NULL-V4.docx'
+$document=Join-Path $root 'Assets/ArchiveNull/Documentation/GDD_Archive_NULL-V12.docx'
 $pending=Join-Path $root '.utmp/GDD-with-gameplay-media.docx'
 Copy-Item -LiteralPath $document -Destination $pending -Force
 function Read-ZipText($zip,$name) {
