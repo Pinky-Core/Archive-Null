@@ -285,6 +285,7 @@ namespace ArchiveNull.Evidence
                 StopCoroutine(subtitleRoutine);
             }
 
+            subtitleText.fontSize = 25f * PlayerPrefs.GetFloat(PlayerAssistanceSettings.SubtitleSize, 1f);
             subtitleRoutine = StartCoroutine(ShowGroupRoutine(subtitleGroup, subtitleText, message, subtitleDuration));
         }
 

@@ -276,7 +276,7 @@ namespace ArchiveNull.UI
             textObject.transform.SetParent(panelObject.transform, false);
             subtitleText = textObject.GetComponent<TextMeshProUGUI>();
             subtitleText.alignment = TextAlignmentOptions.Center;
-            subtitleText.fontSize = 25f; subtitleText.lineSpacing=4;
+            subtitleText.fontSize = 25f * PlayerPrefs.GetFloat(PlayerAssistanceSettings.SubtitleSize, 1f); subtitleText.lineSpacing=4;
             subtitleText.color = new Color(.94f,.93f,.86f,1);
             subtitleText.textWrappingMode = TextWrappingModes.Normal;
 

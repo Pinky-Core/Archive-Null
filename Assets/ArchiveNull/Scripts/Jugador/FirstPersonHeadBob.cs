@@ -58,7 +58,7 @@ public sealed class FirstPersonHeadBob : MonoBehaviour
         turnRate = Mathf.Lerp(turnRate, yawDelta / dt, 1 - Mathf.Exp(-9 * dt));
         Vector3 localVelocity = transform.InverseTransformDirection(velocity);
         float run = movement.IsRunning ? 1.35f : 1;
-        float breath=Mathf.Sin(Time.time * 1.55f);
+        float breath=Mathf.Sin(Time.time * 1.55f) * PlayerPrefs.GetFloat(PlayerAssistanceSettings.BreathMotion, 1f);
         // A chest-mounted camera rolls with each transfer of weight. Small, asymmetric
         // vertical impacts ride on that movement; no constant up/down eye-level sine.
         float weight = Mathf.Sin(stride);

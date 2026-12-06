@@ -293,7 +293,7 @@ namespace ArchiveNull.Evidence
 
         private void Update()
         {
-            if (TestingToolsController.IsPlacing || ArchiveNull.UI.MemoryLoadingScreen.IsBusy || GlobalPauseMenu.IsPaused || RuntimeConfirmationDialog.IsOpen || ArchiveNull.Accusation.AccusationPanel.IsAnyOpen) return;
+            if (ArchiveNull.Narrative.EchoMemory.BlocksInput || TestingToolsController.IsPlacing || ArchiveNull.UI.MemoryLoadingScreen.IsBusy || GlobalPauseMenu.IsPaused || RuntimeConfirmationDialog.IsOpen || ArchiveNull.Accusation.AccusationPanel.IsAnyOpen) return;
             if (EvidenceNotebookUI.IsAnyNotebookOpen || global::Keypad.IsAnyOpen)
             {
                 if (radialMenuOpen)
@@ -307,10 +307,13 @@ namespace ArchiveNull.Evidence
                 return;
             }
 
+            bool toggleWheel = PlayerPrefs.GetInt(PlayerAssistanceSettings.ToggleWheel) == 1;
             bool wheelHold = IsHeld(inventoryWheelKey);
-            if (wheelHold && !radialMenuOpen && !IsCameraModeActive && !global::InspectObject.IsAnyInspecting)
+            bool wheelPress = WasPressed(inventoryWheelKey);
+            if ((toggleWheel ? wheelPress : wheelHold) && !radialMenuOpen && !IsCameraModeActive && !global::InspectObject.IsAnyInspecting)
             {
                 SetInventoryWheel(true);
+                if (toggleWheel) return;
             }
 
             if (radialMenuOpen)
@@ -321,7 +324,7 @@ namespace ArchiveNull.Evidence
                 {
                     TryEquipWheelSelection(true);
                 }
-                else if (!wheelHold)
+                else if (toggleWheel ? wheelPress : !wheelHold)
                 {
                     TryEquipWheelSelection(true);
                 }

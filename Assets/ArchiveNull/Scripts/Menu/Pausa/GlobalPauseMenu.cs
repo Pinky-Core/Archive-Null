@@ -292,7 +292,7 @@ public sealed class GlobalPauseMenu : MonoBehaviour
         SetPoint(optionsHeaderText.rectTransform,new Vector2(.5f,1),new Vector2(0,-42),new Vector2(860,48));
         RectTransform tabs=CreatePanel("Settings navigation",optionsRect,new Vector2(860,45),new Vector2(.5f,1),Color.clear); tabs.anchoredPosition=new Vector2(0,-92);
         CreateCategoryButton(tabs,PauseOptionsCategory.General,L("GENERAL","GENERAL"),0);
-        CreateCategoryButton(tabs,PauseOptionsCategory.Language,L("IDIOMA","LANGUAGE"),1);
+        CreateCategoryButton(tabs,PauseOptionsCategory.Language,L("ACCESIBILIDAD","ACCESSIBILITY"),1);
         CreateCategoryButton(tabs,PauseOptionsCategory.Sound,L("SONIDO","SOUND"),2);
         CreateCategoryButton(tabs,PauseOptionsCategory.Video,L("IMAGEN","PICTURE"),3);
         CreateCategoryButton(tabs,PauseOptionsCategory.Controls,L("CONTROLES","CONTROLS"),4);
@@ -556,7 +556,10 @@ public sealed class GlobalPauseMenu : MonoBehaviour
 
             case PauseOptionsCategory.Language:
                 CreateValueButton(optionsContentRoot, L("IDIOMA", "LANGUAGE"), GetLanguageLabel(), new Vector2(0f, -58f), CycleLanguage);
-                CreateInfoLine(optionsContentRoot, L("El idioma se comparte con el monitor de la oficina.", "Language is shared with the office monitor."), new Vector2(0f, -146f));
+                CreateSavedSlider(L("TAMAÑO DE SUBTÍTULOS", "SUBTITLE SIZE"), -146f, PlayerAssistanceSettings.SubtitleSize, .8f, 1.45f);
+                CreateSavedSlider(L("INTENSIDAD DE RESPIRACIÓN", "BREATH MOTION"), -224f, PlayerAssistanceSettings.BreathMotion, 0f, 1f);
+                CreateInputModeButton(L("AGACHARSE", "CROUCH"), -302f, PlayerAssistanceSettings.ToggleCrouch);
+                CreateInputModeButton(L("RUEDA DE HERRAMIENTAS", "TOOL WHEEL"), -380f, PlayerAssistanceSettings.ToggleWheel);
                 break;
 
             case PauseOptionsCategory.Sound:
@@ -583,6 +586,27 @@ public sealed class GlobalPauseMenu : MonoBehaviour
                 CreateControlsSelector(optionsContentRoot, new Vector2(0f, -36f));
                 break;
         }
+    }
+
+    private void CreateSavedSlider(string label, float y, string key, float min, float max)
+    {
+        Slider slider = CreateOptionSlider(optionsContentRoot, label, new Vector2(0f, y), value =>
+        {
+            PlayerPrefs.SetFloat(key, Mathf.Lerp(min, max, value));
+            PlayerPrefs.Save();
+        });
+        slider.SetValueWithoutNotify(Mathf.InverseLerp(min, max, PlayerPrefs.GetFloat(key, 1f)));
+    }
+
+    private void CreateInputModeButton(string label, float y, string key)
+    {
+        bool toggle = PlayerPrefs.GetInt(key) == 1;
+        CreateValueButton(optionsContentRoot, label, toggle ? L("ALTERNAR", "TOGGLE") : L("MANTENER", "HOLD"), new Vector2(0f, y), () =>
+        {
+            PlayerPrefs.SetInt(key, toggle ? 0 : 1);
+            PlayerPrefs.Save();
+            BuildOptionsCategory(currentOptionsCategory);
+        });
     }
 
     private Slider CreateOptionSlider(RectTransform parent, string label, Vector2 anchoredPosition, UnityEngine.Events.UnityAction<float> action)

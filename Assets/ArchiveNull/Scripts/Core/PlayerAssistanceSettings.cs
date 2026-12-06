@@ -48,8 +48,15 @@ public static class PlayerAssistanceSettings
         }
     }
 
+    public const string BoardHelpCompleted = "archive.assistance.board.completed";
+    public const string BreathMotion = "archive.assistance.breath";
+    public const string SubtitleSize = "archive.assistance.subtitle";
+    public const string ToggleCrouch = "archive.assistance.crouch.toggle";
+    public const string ToggleWheel = "archive.assistance.wheel.toggle";
+
     public static void ResetHelpProgress()
     {
+        PlayerPrefs.DeleteKey(BoardHelpCompleted);
         PlayerPrefs.DeleteKey("archive.tutorial.crime.completed");
         PlayerPrefs.DeleteKey("archive.tutorial.crime.v2.completed");
         PlayerPrefs.DeleteKey("archive.office.speaker_tutorial.completed");

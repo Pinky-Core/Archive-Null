@@ -16,6 +16,7 @@ public class Crouch : MonoBehaviour
     private readonly Collider[] overlaps=new Collider[32];
     private readonly RaycastHit[] headHits=new RaycastHit[32];
     private bool ready;
+    private bool crouchRequested;
     private SphereCollider headProbe;
     public Collider StandingObstruction {get;private set;}
     public bool CanStandNow()
@@ -79,7 +80,19 @@ public class Crouch : MonoBehaviour
     {
         if(!ready) return;
         bool blocked=GlobalPauseMenu.IsPaused || EvidenceNotebookUI.IsAnyNotebookOpen || PhoneEvidenceReader.IsAnyOpen || InspectObject.IsAnyInspecting || RuntimeConfirmationDialog.IsOpen;
-        if(!blocked) SetRequestedCrouch(GlobalInputBindings.IsPressed(GameInputAction.Crouch));
+        if (!blocked)
+        {
+            if (PlayerPrefs.GetInt(PlayerAssistanceSettings.ToggleCrouch) == 1)
+            {
+                if (GlobalInputBindings.WasPressed(GameInputAction.Crouch)) crouchRequested = !crouchRequested;
+                SetRequestedCrouch(crouchRequested);
+            }
+            else
+            {
+                crouchRequested = false;
+                SetRequestedCrouch(GlobalInputBindings.IsPressed(GameInputAction.Crouch));
+            }
+        }
         amount=Mathf.MoveTowards(amount,IsCrouched ? 1:0,Time.deltaTime*5);
         float reduction=standingHeight*.42f*amount;
         controller.height=Mathf.Max(controller.radius*2,standingHeight-reduction);
@@ -94,6 +107,7 @@ public class Crouch : MonoBehaviour
         controller.height=standingHeight;controller.center=standingCenter;controller.stepOffset=standingStep;
         if(headToLower!=null) {var p=headToLower.localPosition;p.y=headY;headToLower.localPosition=p;}
         IsCrouched=false;
+        crouchRequested=false;
         amount=0;
     }
 }
